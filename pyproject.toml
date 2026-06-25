@@ -1,0 +1,14 @@
+[tool.poetry]
+name = "bet-history"
+version = "0.1.0"
+description = "Historical bet stats dashboard"
+authors = []
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.115"
+uvicorn = {extras = ["standard"], version = "^0.30"}
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
