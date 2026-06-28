@@ -276,6 +276,7 @@ textarea.paste-area:focus{border-color:var(--accent)}
   <div class="nav-tabs">
     <button class="tab-btn active" onclick="switchTab('stats',this)">Stats</button>
     <button class="tab-btn" onclick="switchTab('import',this)">Import</button>
+    <button class="tab-btn" onclick="switchTab('acca',this)">Accumulator</button>
   </div>
   <div class="nav-right">
     <button class="btn-refresh" onclick="loadStats()">&#8635; Refresh</button>
@@ -430,6 +431,162 @@ textarea.paste-area:focus{border-color:var(--accent)}
   </div>
 </div>
 
+<!-- ACCUMULATOR PAGE -->
+<div id="page-acca" class="page">
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+
+    <!-- Left: selections + stakes -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">System / Round Robin Calculator</div>
+            <div class="card-sub">Singles, doubles, triples and beyond</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap">Selections</label>
+            <select id="sys-count" onchange="sysSetCount(+this.value)"
+              style="padding:6px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;cursor:pointer"></select>
+            <button onclick="sysReset()" class="filter-btn" style="font-size:12px;padding:5px 10px">Reset</button>
+          </div>
+        </div>
+        <div style="padding:20px">
+
+          <div style="display:grid;grid-template-columns:28px 1fr 100px 36px;gap:8px;margin-bottom:6px">
+            <div></div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Selection</div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:right">Odds (dec)</div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:center">W/L</div>
+          </div>
+
+          <div id="sys-legs"></div>
+
+          <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px" id="sys-stakes-wrap">
+            <div id="sys-stake-row-1" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / Single:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-1" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-1" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+            <div id="sys-stake-row-2" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / Double:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-2" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-2" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+            <div id="sys-stake-row-3" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / Triple:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-3" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-3" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+            <div id="sys-stake-row-4" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / 4-Fold:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-4" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-4" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+            <div id="sys-stake-row-5" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / 5-Fold:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-5" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-5" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+            <div id="sys-stake-row-6" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / 6-Fold:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-6" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-6" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+            <div id="sys-stake-row-7" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / 7-Fold:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-7" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-7" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+            <div id="sys-stake-row-8" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / 8-Fold:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-8" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-8" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+            <div id="sys-stake-row-9" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="font-size:12px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap">Stake / 9-Fold:</label>
+              <div style="position:relative;flex-shrink:0"><span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">kr</span>
+                <input id="sys-stake-9" type="number" min="0" step="1" oninput="sysCalc()" style="width:100px;padding:7px 8px 7px 26px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px"></div>
+              <div id="sys-stake-info-9" style="font-size:12px;color:var(--muted)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: results (sticky) -->
+    <div style="position:sticky;top:72px;display:flex;flex-direction:column;gap:16px">
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Summary</div></div>
+        <div style="padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="chip" style="min-width:0">
+            <div class="lbl">Total bets</div>
+            <div class="val b" id="sys-res-total-bets">—</div>
+          </div>
+          <div class="chip" style="min-width:0">
+            <div class="lbl">Total stake</div>
+            <div class="val sm" id="sys-res-total-stake">—</div>
+          </div>
+        </div>
+        <div style="padding:12px 16px 14px;border-top:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">If all win (potential)</div>
+          <div id="sys-fold-breakdown" style="margin-bottom:10px"></div>
+          <div style="display:grid;gap:10px">
+            <div class="chip" style="min-width:0">
+              <div class="lbl">Total return</div>
+              <div class="val g" id="sys-res-ret-total">—</div>
+            </div>
+            <div class="chip" style="min-width:0">
+              <div class="lbl">Total profit</div>
+              <div class="val g" id="sys-res-profit">—</div>
+            </div>
+          </div>
+        </div>
+        <div id="sys-settled-section" style="display:none;padding:12px 16px 14px;border-top:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Settled</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="chip" style="min-width:0">
+              <div class="lbl">Won bets</div>
+              <div class="val g" id="sys-res-won-bets">0</div>
+            </div>
+            <div class="chip" style="min-width:0">
+              <div class="lbl">Live bets</div>
+              <div class="val b" id="sys-res-live-bets">0</div>
+            </div>
+            <div class="chip" style="min-width:0;grid-column:1/-1">
+              <div class="lbl">Settled return</div>
+              <div class="val" id="sys-res-settled-ret">—</div>
+            </div>
+            <div class="chip" style="min-width:0;grid-column:1/-1">
+              <div class="lbl">Net P&amp;L</div>
+              <div class="val" id="sys-res-net-pnl">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header" onclick="sysToggleBreakdown()" style="cursor:pointer;user-select:none">
+          <div class="card-title">Combinations breakdown</div>
+          <div id="sys-breakdown-toggle" style="color:var(--muted);font-size:12px">&#9660; show</div>
+        </div>
+        <div id="sys-breakdown-panel" style="display:none;max-height:420px;overflow-y:auto">
+          <div id="sys-breakdown"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <script>
 // ---- NAV ----
 function switchTab(name, btn) {
@@ -439,6 +596,251 @@ function switchTab(name, btn) {
   if (btn) btn.classList.add('active');
   if (name==='import') renderImportLastBets();
 }
+
+// ---- SYSTEM BET CALCULATOR ----
+let sysLegs = [];
+let sysBreakdownOpen = false;
+let sysCalcTimer = null;
+const FOLD_NAMES = ['','Single','Double','Triple','4-Fold','5-Fold','6-Fold','7-Fold','8-Fold','9-Fold'];
+
+function sysInit() {
+  const sel = document.getElementById('sys-count');
+  for (let i = 2; i <= 12; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = i + ' selections';
+    if (i === 4) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sysSetCount(4);
+}
+
+function sysSetCount(n) {
+  while (sysLegs.length < n) sysLegs.push({desc:'', odds:'', status:'pending'});
+  sysLegs = sysLegs.slice(0, n);
+  sysRenderLegs();
+  sysCalc();
+}
+
+function sysStatusStyle(s) {
+  if (s === 'won')  return 'color:var(--green);border-color:var(--green);background:rgba(16,185,129,.12);font-weight:700';
+  if (s === 'lost') return 'color:var(--red);border-color:var(--red);background:rgba(239,68,68,.12);font-weight:700';
+  return 'color:var(--muted);border-color:var(--border);background:var(--bg-input)';
+}
+function sysStatusLabel(s) {
+  if (s === 'won')  return 'W';
+  if (s === 'lost') return 'L';
+  return '?';
+}
+function sysCycleStatus(i) {
+  const s = sysLegs[i].status;
+  sysLegs[i].status = s === 'pending' ? 'won' : s === 'won' ? 'lost' : 'pending';
+  sysRenderLegs();
+  sysCalc();
+}
+
+function sysRenderLegs() {
+  const cont = document.getElementById('sys-legs');
+  cont.innerHTML = sysLegs.map((leg, i) => `
+    <div style="display:grid;grid-template-columns:28px 1fr 100px 36px;gap:8px;margin-bottom:7px;align-items:center">
+      <div style="width:24px;height:24px;border-radius:50%;background:var(--bg-input);border:1px solid var(--border);
+                  display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);font-weight:700;flex-shrink:0">${i+1}</div>
+      <input type="text" placeholder="Selection name (optional)" tabindex="-1"
+        value="${(leg.desc||'').replace(/"/g,'&quot;')}"
+        oninput="sysLegs[${i}].desc=this.value;sysDeferCalc()"
+        style="padding:7px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px">
+      <input type="text" placeholder="e.g. 2.50" id="sys-odds-${i}"
+        value="${leg.odds}"
+        oninput="sysLegs[${i}].odds=this.value;sysDeferCalc()"
+        style="padding:7px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;text-align:right">
+      <button onclick="sysCycleStatus(${i})" title="Click to cycle: ? → W → L" tabindex="-1"
+        style="width:32px;height:32px;border-radius:6px;border:1px solid;cursor:pointer;font-size:12px;flex-shrink:0;${sysStatusStyle(leg.status)}">
+        ${sysStatusLabel(leg.status)}</button>
+    </div>`).join('');
+}
+
+function sysDeferCalc() {
+  clearTimeout(sysCalcTimer);
+  sysCalcTimer = setTimeout(sysCalc, 80);
+}
+
+function sysComb(n, k) {
+  if (k > n || k < 0) return 0;
+  if (k === 0 || k === n) return 1;
+  let r = 1;
+  for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1);
+  return Math.round(r);
+}
+
+function sysGetCombos(arr, k) {
+  if (k === 0) return [[]];
+  if (arr.length < k) return [];
+  const [h, ...t] = arr;
+  return [...sysGetCombos(t, k-1).map(c => [h,...c]), ...sysGetCombos(t, k)];
+}
+
+function sysParseOdds(str) {
+  if (!str || !str.trim()) return null;
+  const v = parseFloat(str.replace(',', '.'));
+  return (isFinite(v) && v >= 1.01) ? v : null;
+}
+
+function sysFmt(v) {
+  return 'kr ' + v.toLocaleString('nb-NO', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function sysCalc() {
+  const n = sysLegs.length;
+
+  for (let k = 1; k <= 9; k++) {
+    const row = document.getElementById('sys-stake-row-' + k);
+    if (row) row.style.display = k <= n ? 'flex' : 'none';
+  }
+
+  let totalStake = 0, totalBets = 0;
+  for (let k = 1; k <= Math.min(n, 9); k++) {
+    const stakeK = parseFloat(document.getElementById('sys-stake-' + k).value) || 0;
+    const nc = sysComb(n, k);
+    totalBets += nc;
+    const rowStake = nc * stakeK;
+    totalStake += rowStake;
+    const plural = FOLD_NAMES[k].toLowerCase() + (nc !== 1 ? 's' : '');
+    document.getElementById('sys-stake-info-' + k).textContent =
+      '\u00d7 ' + nc + ' ' + plural + ' = kr ' + rowStake.toLocaleString('nb-NO');
+  }
+
+  document.getElementById('sys-res-total-bets').textContent = totalBets;
+  document.getElementById('sys-res-total-stake').textContent = sysFmt(totalStake);
+
+  const odds = sysLegs.map(l => sysParseOdds(l.odds));
+  const vi = odds.reduce((a,o,i) => (o!==null ? [...a,i] : a), []);
+
+  if (vi.length < 1) {
+    document.getElementById('sys-fold-breakdown').innerHTML = '';
+    document.getElementById('sys-res-ret-total').textContent = '\u2014';
+    document.getElementById('sys-res-profit').textContent = '\u2014';
+    document.getElementById('sys-settled-section').style.display = 'none';
+    if (sysBreakdownOpen) document.getElementById('sys-breakdown').innerHTML =
+      '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Enter odds to see combinations</div>';
+    return;
+  }
+
+  const foldData = {};
+  let grandTotalRet = 0;
+  for (let k = 1; k <= Math.min(n, 9); k++) {
+    const stakeK = parseFloat(document.getElementById('sys-stake-' + k).value) || 0;
+    if (vi.length < k) { foldData[k] = {combos:[], rets:[], totalRet:0, stakeK}; continue; }
+    const combos = sysGetCombos(vi, k);
+    const rets = combos.map(c => stakeK * c.reduce((p,i) => p*odds[i], 1));
+    const totalRet = rets.reduce((a,b) => a+b, 0);
+    foldData[k] = {combos, rets, totalRet, stakeK};
+    grandTotalRet += totalRet;
+  }
+
+  const grandProfit = grandTotalRet - totalStake;
+
+  let fdHtml = '';
+  for (let k = 1; k <= Math.min(n, 9); k++) {
+    const {totalRet, stakeK, combos} = foldData[k];
+    if (stakeK > 0 && combos.length > 0) {
+      fdHtml += '<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(30,45,69,.5)">'
+        + '<span style="font-size:12px;color:var(--muted)">' + FOLD_NAMES[k] + 's</span>'
+        + '<span class="mono" style="font-size:12px;color:var(--green)">' + sysFmt(totalRet) + '</span></div>';
+    }
+  }
+  document.getElementById('sys-fold-breakdown').innerHTML = fdHtml;
+
+  document.getElementById('sys-res-ret-total').textContent = sysFmt(grandTotalRet);
+  const profEl = document.getElementById('sys-res-profit');
+  profEl.textContent = sysFmt(grandProfit);
+  profEl.className = 'val ' + (grandProfit >= 0 ? 'g' : 'r');
+
+  const anySettled = sysLegs.some(l => l.status !== 'pending');
+  document.getElementById('sys-settled-section').style.display = anySettled ? 'block' : 'none';
+
+  if (anySettled) {
+    const comboSt = c => {
+      if (c.some(i => sysLegs[i].status === 'lost')) return 'lost';
+      if (c.every(i => sysLegs[i].status === 'won')) return 'won';
+      return 'live';
+    };
+    let wonRet=0, wonBets=0, liveBets=0;
+    for (let k = 1; k <= Math.min(n, 9); k++) {
+      const {combos, rets} = foldData[k];
+      combos.forEach((c,i) => {
+        const st = comboSt(c);
+        if (st === 'won') { wonRet += rets[i]; wonBets++; }
+        else if (st === 'live') liveBets++;
+      });
+    }
+    const netPnL = wonRet - totalStake;
+    document.getElementById('sys-res-won-bets').textContent = wonBets;
+    document.getElementById('sys-res-live-bets').textContent = liveBets;
+    document.getElementById('sys-res-settled-ret').textContent = sysFmt(wonRet);
+    const pnlEl = document.getElementById('sys-res-net-pnl');
+    pnlEl.textContent = sysFmt(netPnL);
+    pnlEl.className = 'val ' + (netPnL >= 0 ? 'g' : 'r');
+  }
+
+  if (sysBreakdownOpen) sysRenderBreakdown(foldData, odds);
+}
+
+function sysReset() {
+  sysLegs.forEach(l => { l.desc=''; l.odds=''; l.status='pending'; });
+  for (let k = 1; k <= 9; k++) {
+    const el = document.getElementById('sys-stake-' + k);
+    if (el) el.value = '';
+  }
+  sysRenderLegs();
+  sysCalc();
+}
+
+function sysToggleBreakdown() {
+  sysBreakdownOpen = !sysBreakdownOpen;
+  document.getElementById('sys-breakdown-panel').style.display = sysBreakdownOpen ? 'block' : 'none';
+  document.getElementById('sys-breakdown-toggle').innerHTML = sysBreakdownOpen ? '&#9650; hide' : '&#9660; show';
+  if (sysBreakdownOpen) sysCalc();
+}
+
+function sysRenderBreakdown(foldData, odds) {
+  const name = i => (sysLegs[i] && sysLegs[i].desc) ? sysLegs[i].desc : 'Sel '+(i+1);
+  const sep = '<span style="color:var(--muted);font-size:11px"> \u00d7 </span>';
+  const anySettled = sysLegs.some(l => l.status !== 'pending');
+  const comboSt = c => {
+    if (!anySettled) return 'live';
+    if (c.some(i => sysLegs[i].status === 'lost')) return 'lost';
+    if (c.every(i => sysLegs[i].status === 'won')) return 'won';
+    return 'live';
+  };
+  const rowBg = s => s==='won' ? 'background:rgba(16,185,129,.07)' : s==='lost' ? 'opacity:.35' : '';
+  const retCol = s => s==='won' ? 'color:var(--green)' : s==='lost' ? 'color:var(--muted);text-decoration:line-through' : 'color:var(--accent)';
+
+  let html = '';
+  const n = sysLegs.length;
+  for (let k = 1; k <= Math.min(n, 9); k++) {
+    if (!foldData[k] || !foldData[k].combos.length) continue;
+    const {combos, rets} = foldData[k];
+    const label = FOLD_NAMES[k] + 's';
+    const bt = k > 1 ? 'border-top:1px solid var(--border);' : '';
+    html += '<div style="padding:10px 14px 4px;' + bt + 'font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600">'
+      + label + ' (' + combos.length + ')</div>'
+      + '<table class="tbl"><thead><tr><th>Combination</th><th style="text-align:right">Odds</th><th style="text-align:right">Return</th></tr></thead><tbody>';
+    combos.forEach((combo, i) => {
+      const co = combo.reduce((p,j) => p*odds[j], 1);
+      const st = comboSt(combo);
+      html += '<tr style="' + rowBg(st) + '"><td style="font-size:13px">'
+        + combo.map(j => '<b>' + name(j) + '</b>').join(sep) + '</td>'
+        + '<td class="mono" style="text-align:right">' + co.toFixed(2) + '</td>'
+        + '<td class="mono" style="text-align:right;' + retCol(st) + '">' + (st==='lost' ? '\u2014' : sysFmt(rets[i])) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+
+  if (!html) html = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Enter odds to see combinations</div>';
+  document.getElementById('sys-breakdown').innerHTML = html;
+}
+
+sysInit();
 
 // ---- HELPERS ----
 function fmtTime(iso) {
