@@ -591,10 +591,28 @@ textarea.paste-area:focus{border-color:var(--accent)}
 // ---- NAV ----
 function switchTab(name, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('page-' + name).classList.add('active');
-  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const isMatch = btn ? b === btn : b.getAttribute('onclick').indexOf("'" + name + "'") !== -1;
+    b.classList.toggle('active', isMatch);
+  });
+  const page = document.getElementById('page-' + name);
+  if (page) page.classList.add('active');
+  history.replaceState(null, '', '#' + name);
   if (name==='import') renderImportLastBets();
+}
+
+// Allows an embedding page (e.g. a dashboard hub) to drive tab selection
+// via the iframe's URL hash, without a full reload.
+window.addEventListener('hashchange', () => {
+  const name = location.hash.replace('#', '');
+  if (name) switchTab(name);
+});
+
+// When embedded in an iframe (e.g. the dashboard hub), the hub's own sidebar
+// handles tab switching, so hide this page's own nav bar to avoid duplicate controls.
+if (window.self !== window.top) {
+  const tabsEl = document.querySelector('.nav-tabs');
+  if (tabsEl) tabsEl.style.display = 'none';
 }
 
 // ---- SYSTEM BET CALCULATOR ----
@@ -1716,6 +1734,7 @@ function clearImport() {
   window._pendingImport=null;
 }
 
+if (location.hash) switchTab(location.hash.replace('#', ''));
 window.addEventListener('load', loadStats);
 </script>
 </body>
